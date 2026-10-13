@@ -10,4 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping n8n
-        run: curl -s -o /dev/null -w "%{http_code}" https://halim99-n8n.hf.space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 \
+            -H "Authorization: Bearer $HF_TOKEN" \
+            https://halim99-n8n.hf.space/healthz)
+          echo "HTTP $code"
+          test "$code" = "200"
